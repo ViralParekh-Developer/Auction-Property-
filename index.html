@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<title>BidDate auction finder</title>
+<meta name="claude:search" content="Demo for finding Mumbai and Thane bank auction properties from a WhatsApp group. Filter by area, pin code, budget, type and auction date, follow EMD deadlines, and paste a WhatsApp post to turn it into a listing. Like a small property portal for bank auctions.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: mobile-first sale catalogue; tabs switch between ways of finding and admin intake */
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141c33;--mute:#5a647d;--line:#d9deea;--brand:#2b3fbf;--onbrand:#fff;--tint:#e8ebfb;--urgent:#b3261e;--soon:#8a5a00;--ok:#176b46;
+--d:'Bricolage Grotesque',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--card:#181f34;--ink:#eaedf7;--mute:#a1abc6;--line:#2c3553;--brand:#8f9dff;--onbrand:#0f1424;--tint:#232c52;--urgent:#ff8a80;--soon:#f2c05c;--ok:#6fd3a3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1424;--card:#181f34;--ink:#eaedf7;--mute:#a1abc6;--line:#2c3553;--brand:#8f9dff;--onbrand:#0f1424;--tint:#232c52;--urgent:#ff8a80;--soon:#f2c05c;--ok:#6fd3a3;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--b)}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+h1,h2,h3{font-family:var(--d);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(28px,6vw,42px);font-weight:800}h2{font-size:21px;margin:22px 0 10px}h3{font-size:17px}
+p{margin:6px 0;max-width:68ch}.mute{color:var(--mute)}.small{font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;margin-top:10px;border-bottom:1px solid var(--line)}
+button,.btn,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button,.btn{cursor:pointer;text-decoration:none;white-space:nowrap;font-weight:500}
+:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.pri{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;min-width:0}label select,label input{width:100%;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
+.lot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.price{font:800 28px/1 var(--d);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--tint);white-space:nowrap}
+.urgent{color:var(--urgent)}.soon{color:var(--soon)}.ok{color:var(--ok)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-variant-numeric:tabular-nums}dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.lot .row:last-child{margin-top:auto}.lot button,.lot .btn{padding:6px 10px;font-size:13px}
+.day{display:grid;grid-template-columns:76px 1fr;gap:12px;margin-top:12px}
+.date{font:800 24px/1 var(--d);text-align:center;padding-top:12px}.date small{display:block;font:600 12px var(--b);color:var(--mute);margin-top:4px}
+.day .grid{margin:0}
+.areas button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(560px,calc(100% - 24px));max-height:88vh;padding:18px}
+dialog::backdrop{background:#0008}
+textarea{width:100%;min-height:230px;font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+li{margin:4px 0;max-width:68ch}
+.bar{margin-top:14px}
+.range{position:relative;height:34px;margin:4px 0}
+.range i{position:absolute;top:14px;height:6px;border-radius:9px;background:var(--line);left:0;right:0}.range i.on{background:var(--brand)}
+.range input{position:absolute;inset:0;width:100%;margin:0;padding:0;background:none;border:0;appearance:none;-webkit-appearance:none;pointer-events:none}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--brand);cursor:grab}
+.range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--brand);cursor:grab}
+.scale{display:flex;justify-content:space-between}
+.drop{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.bar button{padding:6px 11px;font-size:14px}
+</style>
+<div class="wrap">
+<header>
+<h1>Find your auction property before the EMD date closes</h1>
+<p class="mute">Demo for the "Auction Property Mumbai" WhatsApp group. Sample listings are Auctionking properties posts copied from the group. This is not an official website.</p>
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+const L=[
+{id:1,area:"Andheri West",pin:"400053",type:"Shop",title:"Shops G-103 to 106, Moongipa Arcade",addr:"Ground floor, Shree Ashtvinayak CHS, DN Nagar",price:22935000,emd:"2027-01-28",auc:"2027-01-29"},
+{id:2,area:"Malad East",pin:"400097",type:"Flat",title:"Flat B-1304, Alta Monte",addr:"13th floor, CTS no. 812",sq:715,basis:"carpet",park:1,bhk:"2 BHK",price:21150000,emd:"2027-01-28",auc:"2027-01-29"},
+{id:3,area:"Ghatkopar East",pin:"400077",type:"Flat",title:"Flat 14, Nutan Villa CHS",addr:"3rd floor, Plot 146, Garodia Nagar",sq:618,basis:"carpet",price:15300000,emd:"2027-01-18",auc:"2027-01-19"},
+{id:4,area:"Thane West",pin:"400607",type:"Flat",title:"Flat A-1804, Lodha Splendora (Platino)",addr:"18th floor, next to Bafna Motors Workshop, Bhayander Pada",sq:848,basis:"carpet",park:1,price:8100000,emd:"2027-01-19",auc:"2027-01-20"},
+{id:5,area:"Thane West",pin:"400607",type:"Flat",title:"Flat B-502, Shanti Sadan CHS",addr:"5th floor, Survey 101, Tikka 8C, Majiwade",sq:530,basis:"built-up",price:7155000,emd:"2027-01-27",auc:"2027-01-28"},
+{id:6,area:"Wadala East",pin:"400074",type:"Shop",title:"Shop 7, Janak House",addr:"Ground floor, Shaikh Mistry Road, opposite Indian Oil Depot",price:7000000,emd:"2027-01-13",auc:"2027-01-14",note:"Pin is as posted. Wadala East is usually 400037, so please confirm."},
+{id:7,area:"Thane West",pin:"400615",type:"Flat",title:"Flat 801, Orion-1, Vijay Vilas Phase II",addr:"8th floor, Ghodbunder Road, Kavesar",sq:1310,basis:"carpet",park:1,price:17000000,note:"EMD and auction dates were not visible in the recording."}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>n>=1e7?"₹"+(+(n/1e7).toFixed(2))+" Cr":"₹"+(+(n/1e5).toFixed(2))+" L";
+const full=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const day=s=>s?new Date(s+"T00:00:00"):null;
+const today=new Date();today.setHours(0,0,0,0);
+const left=s=>s?Math.round((day(s)-today)/864e5):null;
+const fmt=s=>s?day(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"To be confirmed";
+const rate=l=>l.sq?l.price/l.sq:null;
+let saved=[];try{saved=JSON.parse(localStorage.getItem("bd-saved"))||[]}catch(e){}
+const STEPS=[0,10,15,20,30,40,50,60,75,100,125,150,175,200,250,300,400,500,600,750,1000].map(x=>x*1e5),TOP=STEPS.length-1;
+const blank=()=>({q:"",area:[],pin:[],type:[],bhk:[],lo:0,hi:TOP,sq:"",within:"",park:false,open:true,star:false,sort:"emd"});
+let f=blank(),panel="";
+function due(l){const d=left(l.emd);if(d===null)return'<span class="tag">Date to be confirmed</span>';
+ if(d<0)return'<span class="tag">EMD closed</span>';
+ return`<span class="tag ${d<=7?"urgent":d<=20?"soon":"ok"}">${d===0?"EMD due today":d+(d===1?" day":" days")+" to pay EMD"}</span>`}
+function card(l){return`<article class="lot">
+<div class="row"><span class="tag">${l.type}${l.bhk?" · "+l.bhk:""}</span>${due(l)}</div>
+<div class="price">${money(l.price)} <span class="small mute">reserve</span></div>
+<div><h3>${esc(l.title)}</h3><div class="mute small">${esc(l.area)} ${esc(l.pin)}</div></div>
+<dl><dt>Size</dt><dd>${l.sq?l.sq+" sq ft "+l.basis+(l.park?" + parking":""):"Awaited"}</dd>
+<dt>Per sq ft</dt><dd>${rate(l)?full(rate(l))+" ("+l.basis+")":"Awaited"}</dd>
+<dt>Auction</dt><dd>${fmt(l.auc)}</dd></dl>
+<div class="row"><button data-open="${l.id}" class="pri">Details</button><button data-star="${l.id}" aria-pressed="${saved.includes(l.id)}">${saved.includes(l.id)?"★ Saved":"☆ Save"}</button><a class="btn" target="_blank" rel="noopener" href="${wa(l)}">Ask on WhatsApp</a></div></article>`}
+const wa=l=>"https://wa.me/?text="+encodeURIComponent(`Hi, I'm interested in ${l.title}, ${l.area} ${l.pin} (reserve ${full(l.price)}, auction ${fmt(l.auc)}). Please share the sale notice and inspection date.`);
+const cmp=k=>(a,b)=>{const v=l=>({emd:l.emd&&left(l.emd)>=0?+day(l.emd):9e15,low:l.price,high:-l.price,rate:rate(l)??9e15,size:-(l.sq||0)})[k];return v(a)-v(b)};
+function match(l,skip){const d=left(l.emd),t=(l.title+" "+l.addr+" "+l.area+" "+l.pin).toLowerCase();
+ return(!f.q||t.includes(f.q.toLowerCase()))&&FACETS.every(([k])=>k===skip||!f[k].length||f[k].includes(val(l,k)))
+ &&l.price>=STEPS[f.lo]&&(f.hi===TOP||l.price<=STEPS[f.hi])&&(!f.sq||l.sq>=+f.sq)&&(!f.within||(d!==null&&d>=0&&d<=+f.within))
+ &&(!f.park||l.park)&&(!f.open||d===null||d>=0)&&(!f.star||saved.includes(l.id))}
+const FACETS=[["area","Area"],["pin","Pin code"],["type","Property type"],["bhk","BHK"]];
+const val=(l,k)=>l[k]||"Not stated";
+const list=a=>a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<div class="panel">No property matches. Remove a filter or widen the budget.</div>`;
+const uniq=k=>[...new Set(L.map(l=>val(l,k)))].sort();
+const sel=(k,label,opts)=>`<label>${label}<select id="f-${k}" data-f="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(f[k])===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
+const short=n=>n===0?"₹0":money(n);
+const budget=()=>f.lo===0&&f.hi===TOP?"Any budget":`${short(STEPS[f.lo])} to ${f.hi===TOP?"₹10 Cr+":short(STEPS[f.hi])}`;
+const BANDS=[["Under ₹20 L",0,3],["₹20 to 50 L",3,6],["₹50 L to 1 Cr",6,9],["₹1 to 2 Cr",9,13],["₹2 to 5 Cr",13,17],["₹5 to 10 Cr",17,20]];
+const tog=(k,t,on,v)=>`<button data-${v===undefined?"tog":"pick"}="${k}" ${v===undefined?"":`data-v="${esc(v)}"`} aria-pressed="${on}">${t}</button>`;
+function options(k){return`<div class="row">${uniq(k).map(v=>tog(k,`${esc(v)} <span class="small">(${L.filter(l=>match(l,k)&&val(l,k)===v).length})</span>`,f[k].includes(v),v)).join("")}</div>`}
+function bar(){return`<div class="panel bar">
+<div class="row" style="justify-content:space-between"><b>Budget (reserve price)</b><b id="blabel">${budget()}</b></div>
+<div class="range"><i></i><i class="on" id="fill" style="left:${f.lo/TOP*100}%;right:${100-f.hi/TOP*100}%"></i>
+<input type="range" id="lo" min="0" max="${TOP}" value="${f.lo}" aria-label="Lowest budget"><input type="range" id="hi" min="0" max="${TOP}" value="${f.hi}" aria-label="Highest budget"></div>
+<div class="scale small mute"><span>₹0</span><span>₹50 L</span><span>₹2 Cr</span><span>₹10 Cr+</span></div>
+<div class="row" style="margin-top:8px">${BANDS.map(([t,a,b])=>`<button data-band="${a},${b}" aria-pressed="${f.lo===a&&f.hi===b}">${t}</button>`).join("")}</div>
+<div class="row drop">${[...FACETS,["more","More filters"]].map(([k,t])=>`<button data-panel="${k}" aria-pressed="${panel===k}" aria-expanded="${panel===k}">${t}${f[k]?.length?" ("+f[k].length+")":""} ▾</button>`).join("")}</div>
+${panel?`<div class="drop">${panel!=="more"?options(panel):`<div class="fields">
+<label>Search building or road<input id="f-q" data-f="q" value="${esc(f.q)}" placeholder="e.g. Lodha"></label>
+${sel("sq","Minimum size (sq ft)",[["","Any"],["500","500+"],["700","700+"],["1000","1,000+"],["1500","1,500+"]])}
+${sel("within","EMD date within",[["","Any time"],["7","7 days"],["20","20 days"],["31","31 days"],["90","3 months"]])}
+${sel("sort","Sort by",[["emd","Nearest EMD date"],["low","Price, low to high"],["high","Price, high to low"],["rate","Lowest rate per sq ft"],["size","Largest first"]])}
+</div><div class="row" style="margin-top:10px">${tog("park","With parking",f.park)}${tog("open","Hide closed",f.open)}${tog("star","Saved only",f.star)}</div>`}</div>`:""}
+<div id="active">${active()}</div></div>`}
+function active(){const a=FACETS.flatMap(([k])=>f[k].map(v=>[k,v,k==="pin"?"Pin "+v:v]));
+ if(f.lo||f.hi!==TOP)a.push(["budget","",budget()]);if(f.q)a.push(["q","",'"'+f.q+'"']);if(f.sq)a.push(["sq","",f.sq+"+ sq ft"]);if(f.within)a.push(["within","","EMD within "+f.within+" days"]);if(f.park)a.push(["park","","With parking"]);if(f.star)a.push(["star","","Saved only"]);
+ return a.length?`<div class="row drop">${a.map(([k,v,t])=>`<button class="pri" data-off="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join("")}<button data-reset>Clear all</button></div>`:""}
+function results(){const r=L.filter(l=>match(l)).sort(cmp(f.sort));
+ if(tab!=="dates")return`<h2>${r.length} of ${L.length} properties</h2>${list(r)}`;
+ const open=r.filter(l=>l.emd&&left(l.emd)>=0).sort(cmp("emd")),days=[...new Set(open.map(l=>l.emd))],tbc=r.filter(l=>!l.emd);
+ return`<h2>Deadline calendar</h2><p class="mute">The date shown is the last day to pay EMD. Miss it and you cannot bid.</p>
+${days.map(d=>`<section class="day"><div class="date">${day(d).getDate()}<small>${day(d).toLocaleDateString("en-IN",{month:"short",weekday:"short"})}</small></div><div class="grid">${open.filter(l=>l.emd===d).map(card).join("")}</div></section>`).join("")||'<div class="panel">No open deadlines match these filters.</div>'}
+${tbc.length?"<h2>Dates to be confirmed</h2>"+list(tbc):""}`}
+const V={
+search(){return bar()+`<div id="res">${results()}</div>`},
+dates(){return bar()+`<div id="res">${results()}</div>`},
+areas(){const rows=uniq("area").map(a=>{const x=L.filter(l=>l.area===a);return`<button data-area="${esc(a)}"><h3>${esc(a)}</h3><span>${x.length} propert${x.length>1?"ies":"y"} from ${money(Math.min(...x.map(l=>l.price)))}</span><span class="small mute">Pin ${[...new Set(x.map(l=>l.pin))].join(", ")}</span></button>`});
+return`<h2>"Do you have anything else in this area?"</h2><p class="mute">Tap an area to see everything there. This replaces the most common message to the admin.</p><div class="grid areas">${rows.join("")}</div>`},
+admin(){return`<h2>Admin: paste a post, get a listing</h2><p class="mute">The admin keeps writing posts the same way. Paste one here and the fields fill themselves. In this demo a new listing lasts until the page is reloaded.</p>
+<div class="panel"><textarea id="paste" aria-label="WhatsApp post">Auction property by Auctionking properties(R) in Mulund West
+
+Flat no.000 (SAMPLE) on 2nd floor in Example Heights, Mulund West Mumbai 400080
+
+Area 600 sqft carpet 1 bhk
+
+Reserve price 90,00,000/-
+
+Inspection date on request
+
+Last Date for Emd: 4/2/27 & Auction date: 5/2/27</textarea>
+<div class="row"><button class="pri" data-parse>Read this post</button></div><div id="parsed"></div></div>`}};
+const TABS=[["search","Search"],["dates","Deadlines"],["areas","By area"],["admin","Admin"]];
+const cur=()=>V[location.hash.slice(1)]?location.hash.slice(1):"search";
+let tab=cur();
+function render(){$("#nav").innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join("");$("#view").innerHTML=V[tab]()}
+function go(k){tab=k;try{history.replaceState(null,"","#"+k)}catch(e){}render()}
+function open_(id){const l=L.find(x=>x.id===id),p=l.price;$("#dlg").innerHTML=`<h3>${esc(l.title)}</h3><p class="mute">${esc(l.addr)}, ${esc(l.area)} ${esc(l.pin)}</p>${l.note?`<p class="soon">${esc(l.note)}</p>`:""}
+<h2>Money you need if you win at reserve</h2><div class="scroll"><table>
+<tr><td>EMD (10%), by ${fmt(l.emd)}</td><td>${full(p*.1)}</td></tr>
+<tr><td>Further 15%, on the sale day or next working day</td><td>${full(p*.15)}</td></tr>
+<tr><td>Balance 75%, within 15 days of sale confirmation</td><td>${full(p*.75)}</td></tr></table></div>
+<p class="small mute">Usual SARFAESI terms. The sale notice for this property decides. A higher winning bid raises the amounts. Stamp duty, registration, TDS and any dues are extra.</p>
+<h2>Check before bidding</h2><ul><li>Physical or symbolic possession</li><li>Pending society and property tax dues</li><li>Title documents and any court case (ask a property lawyer)</li><li>Inspect the property (date on request)</li></ul>
+<div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${wa(l)}">Ask on WhatsApp</a><button data-close>Close</button></div>`;$("#dlg").showModal()}
+let draft=null;
+function parse(t){const g=r=>(t.match(r)||[])[1]?.trim()||"";
+ const d=s=>{const m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);return m?`${m[3].length===2?"20"+m[3]:m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
+ const addr=g(/\n\s*((?:Flat|Shop|Office|Gala|Plot|Bungalow)[\s\S]*?)\n\s*\*?Area/i).replace(/\*/g,"").replace(/\s+/g," ");
+ return{area:g(/properties\s*\(R\)\s*in\s+([^\n*]+)/i),pin:g(/\b(4\d{5})\b/),addr,title:addr.split(",")[0],type:/^shop/i.test(addr)?"Shop":/^office/i.test(addr)?"Office":/^(flat|bungalow)/i.test(addr)?"Flat":"Other",
+ sq:+g(/Area\D{0,5}?([\d,]+)\s*sq/i).replace(/,/g,"")||undefined,basis:/built/i.test(t)?"built-up":"carpet",park:/parking/i.test(t)?1:0,bhk:g(/(\d\s*bhk)/i).toUpperCase(),
+ price:+g(/Reserve price\D{0,6}?([\d,]+)/i).replace(/,/g,""),emd:d(g(/Emd\s*:?\s*\*?\s*([\d\/]+)/i)),auc:d(g(/Auction date\s*:?\s*\*?\s*([\d\/]+)/i))}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset,y=scrollY;
+ if(x.tab)return go(x.tab);if(x.open)return open_(+x.open);if("close"in x)return $("#dlg").close();
+ if(x.star){const i=+x.star;saved=saved.includes(i)?saved.filter(s=>s!==i):[...saved,i];try{localStorage.setItem("bd-saved",JSON.stringify(saved))}catch(e){}}
+ else if(x.pick){const a=f[x.pick];f[x.pick]=a.includes(x.v)?a.filter(v=>v!==x.v):[...a,x.v]}
+ else if(x.tog)f[x.tog]=!f[x.tog];else if("reset"in x)f=blank();
+ else if(x.panel!==undefined)panel=panel===x.panel?"":x.panel;
+ else if(x.band){const[a,c]=x.band.split(",").map(Number);[f.lo,f.hi]=f.lo===a&&f.hi===c?[0,TOP]:[a,c]}
+ else if(x.off){const k=x.off;if(k==="budget"){f.lo=0;f.hi=TOP}else if(Array.isArray(f[k]))f[k]=f[k].filter(v=>v!==x.v);else f[k]=blank()[k]}
+ else if(x.area){f={...blank(),area:[x.area]};panel="";return go("search")}
+ else if("parse"in x){draft=parse($("#paste").value);const o=draft,miss=[!o.area&&"area",!o.price&&"reserve price",!o.addr&&"address",!o.emd&&"EMD date"].filter(Boolean);
+  const dup=L.find(l=>l.pin===o.pin&&l.price===o.price);
+  $("#parsed").innerHTML=`<h2>Check before publishing</h2><dl>${[["Area",o.area],["Pin",o.pin],["Type",o.type],["Property",o.title],["Size",o.sq?o.sq+" sq ft "+o.basis:""],["Reserve",o.price?full(o.price):""],["EMD date",fmt(o.emd)],["Auction",fmt(o.auc)]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||"Not found")}</dd>`).join("")}</dl>
+  ${dup?`<p class="urgent">Looks like a repeat of "${esc(dup.title)}". Not added again.</p>`:miss.length?`<p class="urgent">Could not read the ${miss.join(", ")}. Fix the post and read it again.</p>`:'<p><button class="pri" data-publish>Publish listing</button></p>'}`;return}
+ else if("publish"in x){L.push({...draft,id:Date.now()});draft=null;f=blank();return go("search")}
+ else return;
+ render();scrollTo(0,y)});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.id==="lo"||t.id==="hi"){let v=+t.value;if(t.id==="lo")f.lo=v=Math.min(v,f.hi-1<0?0:f.hi-1);else f.hi=v=Math.max(v,f.lo+1);t.value=v;
+  $("#blabel").textContent=budget();$("#fill").style.left=f.lo/TOP*100+"%";$("#fill").style.right=100-f.hi/TOP*100+"%";
+  document.querySelectorAll("[data-band]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.band===f.lo+","+f.hi))}
+ else if(t.dataset.f)f[t.dataset.f]=t.value;else return;
+ $("#active").innerHTML=active();$("#res").innerHTML=results()});
+addEventListener("hashchange",()=>{tab=cur();render()});
+render();
+</script>
+</body></html>
